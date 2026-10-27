@@ -1059,6 +1059,18 @@ class ImportRouteIntegrationTestCase(unittest.TestCase):
         ] = self.original_user_service
         self.temp_dir.cleanup()
 
+    def test_tela_importacao_oferece_somente_fluxo_definitivo(self):
+        resposta = self.client.get("/importar")
+        html = resposta.get_data(as_text=True)
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn('accept=".xlsx,.xls"', html)
+        self.assertIn("<span>Importar Planilha</span>", html)
+        self.assertIn("Verificação rápida", html)
+        self.assertNotIn("Como deseja executar?", html)
+        self.assertNotIn("Simular importação", html)
+        self.assertNotIn('name="modo_importacao"', html)
+
     def test_fluxo_validacao_backup_importacao_log_e_eventos(self):
         arquivo = self.root / "Ferias_Agosto.xlsx"
         pd.DataFrame([{

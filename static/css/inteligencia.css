@@ -129,17 +129,6 @@
 .import-hero > span { width: 58px; height: 58px; display: grid; place-items: center; color: #9bd0ff; border: 1px solid rgba(255,255,255,.16); border-radius: 15px; background: rgba(255,255,255,.08); }
 .import-layout { display: grid; grid-template-columns: minmax(0,1fr) 310px; gap: 18px; margin-top: 20px; }
 .upload-card { padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: var(--shadow); }
-.import-mode { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0 0 14px; padding: 0; border: 0; }
-.import-mode legend { grid-column: 1/-1; margin-bottom: 8px; color: var(--text); font-size: 14px; font-weight: 800; }
-.import-mode label { position: relative; cursor: pointer; }
-.import-mode input { position: absolute; opacity: 0; pointer-events: none; }
-.import-mode label > span { min-height: 76px; display: grid; grid-template-columns: 25px 1fr; column-gap: 8px; align-content: center; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; transition: border-color .2s, background .2s; }
-.import-mode label > span > svg { width: 21px; grid-row: 1/3; color: var(--muted); }
-.import-mode label strong,.import-mode label small { display: block; }
-.import-mode label strong { font-size: 13px; }
-.import-mode label small { margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.35; }
-.import-mode input:checked + span { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 1px var(--blue); }
-.import-mode input:checked + span > svg { color: var(--blue); }
 .upload-drop { position: relative; min-height: 280px; display: grid; place-items: center; align-content: center; gap: 9px; padding: 28px; border: 2px dashed #b9cbe4; border-radius: 15px; background: linear-gradient(180deg,#fbfdff,#f5f9ff); text-align: center; cursor: pointer; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease; }
 .upload-drop:hover,.upload-drop:focus-within,.upload-drop.is-dragover { border-color: var(--blue); background: #eef5fe; box-shadow: inset 0 0 0 1px rgba(47,128,237,.08),0 10px 28px rgba(47,128,237,.1); }
 .upload-drop.is-dragover { transform: scale(1.008); }
@@ -192,9 +181,6 @@
 .validation-statistics span { color: var(--muted); font-size: 12px; }
 .validation-statistics strong { margin-top: 4px; font-size: 18px; }
 .validation-statistics small { margin-top: 3px; color: var(--muted); font-size: 11px; }
-.simulation-notice { display: flex; align-items: center; gap: 9px; margin: 0 16px 16px; padding: 12px; color: #145b83; border: 1px solid #b9dff4; border-radius: 9px; background: #eff9ff; }
-.simulation-notice svg { width: 20px; flex: 0 0 auto; }
-.simulation-notice strong { font-size: 13px; }
 .validation-preview,
 .validation-errors { padding: 0 16px 16px; }
 .validation-preview h3,
@@ -218,4 +204,4 @@
 @media (max-width: 1200px) { .home-grid { grid-template-columns: 1fr; }.home-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }.intelligence-home-grid { grid-template-columns:1fr; }.operations-overview,.home-timeline-card { grid-column:1; }.operation-kpis,.executive-kpis { grid-template-columns:repeat(3,1fr); } }
 @media (max-width: 760px) { .welcome-hero { padding: 25px 22px; }.welcome-hero h1 { font-size: 29px; }.quick-actions, .search-results-grid, .import-layout,.full-alert-grid,.executive-charts,.rh-grid,.ti-grid { grid-template-columns: 1fr; }.operation-strip,.operation-kpis,.executive-kpis,.ti-kpis,.rh-summary { grid-template-columns:repeat(2,1fr); }.smart-timeline { grid-template-columns:1fr; }.dashboard-selector > div:last-child { grid-template-columns:1fr; }.validation-comparison { grid-template-columns:repeat(2,1fr); } }
 @media (max-width: 520px) { .home-metrics { grid-template-columns: 1fr; }.welcome-symbol { display: none; }.search-hero { padding: 22px 18px; }.search-hero form { align-items: stretch; height: auto; flex-wrap: wrap; padding: 10px; }.search-hero input { min-height: 36px; }.search-hero button { width: 100%; } }
-@media (max-width: 520px) { .import-validation > header { flex-direction: column; }.validation-status-grid,.validation-statistics,.import-mode { grid-template-columns:1fr; }.import-actions { flex-direction: column; } }
+@media (max-width: 520px) { .import-validation > header { flex-direction: column; }.validation-status-grid,.validation-statistics { grid-template-columns:1fr; }.import-actions { flex-direction: column; } }

@@ -6,7 +6,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("importValidation");
     const submitButton = document.getElementById("importSubmit");
     const cancelButton = document.getElementById("importCancel");
-    const modeInputs = [...document.querySelectorAll('[name="modo_importacao"]')];
     if (!form || !fileInput || !panel || !submitButton) return;
 
     const buttonCopy = submitButton.querySelector("span");
@@ -25,23 +24,13 @@ document.addEventListener("DOMContentLoaded", () => {
         form.querySelector('[name="validacao_token"]')?.remove();
     };
 
-    const selectedMode = () => (
-        modeInputs.find(input => input.checked)?.value || "simulacao"
-    );
-
-    const initialButtonCopy = () => (
-        selectedMode() === "simulacao"
-            ? "Simular importação"
-            : "Analisar planilha"
-    );
-
     const resetValidation = () => {
         form.dataset.validated = "0";
         removeToken();
         panel.hidden = true;
         panel.innerHTML = "";
         submitButton.disabled = false;
-        buttonCopy.textContent = initialButtonCopy();
+        buttonCopy.textContent = "Importar Planilha";
         if (cancelButton) cancelButton.hidden = true;
     };
 
@@ -98,7 +87,7 @@ document.addEventListener("DOMContentLoaded", () => {
         panel.innerHTML = `
             <header>
                 <div>
-                    <span>${data.simulacao ? "SIMULAÇÃO DA IMPORTAÇÃO" : "PREVIEW DA IMPORTAÇÃO"}</span>
+                    <span>PREVIEW DA IMPORTAÇÃO</span>
                     <h2>${escapeHtml(data.arquivo)}</h2>
                     <p>${escapeHtml(data.registros)} registros analisados em ${escapeHtml(duration)}s</p>
                 </div>
@@ -147,18 +136,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         : ""}
                 </section>
             ` : ""}
-            ${data.simulacao ? `
-                <div class="simulation-notice">
-                    <i data-lucide="shield-check"></i>
-                    <strong>Simulação concluída. Nenhuma alteração foi gravada no banco ou no dashboard.</strong>
-                </div>
-            ` : ""}
             <footer>
                 <i data-lucide="${data.pronta ? "badge-check" : "shield-alert"}"></i>
                 <strong>${data.pronta
-                    ? (data.simulacao
-                        ? "Simulação concluída com segurança"
-                        : "Planilha pronta para importação")
+                    ? "Planilha pronta para importação"
                     : "Corrija os problemas e analise o arquivo novamente"}</strong>
             </footer>
         `;
@@ -198,7 +179,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    modeInputs.forEach(input => input.addEventListener("change", resetValidation));
     cancelButton?.addEventListener("click", () => {
         form.reset();
         fileName.textContent = "Nenhum arquivo selecionado";
@@ -207,8 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     form.addEventListener("submit", async event => {
-        const mode = selectedMode();
-        if (form.dataset.validated === "1" && mode === "definitivo") return;
+        if (form.dataset.validated === "1") return;
         event.preventDefault();
         if (!fileInput.files.length) {
             fileInput.reportValidity();
@@ -216,12 +195,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         submitButton.disabled = true;
-        buttonCopy.textContent = mode === "simulacao"
-            ? "Executando simulação..."
-            : "Analisando planilha...";
+        buttonCopy.textContent = "Analisando planilha...";
         const payload = new FormData();
         payload.append("arquivo", fileInput.files[0]);
-        payload.append("modo", mode);
+        payload.append("modo", "definitivo");
         try {
             const response = await fetch("/api/importacao/validar", {
                 method: "POST",
@@ -232,7 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error(result.mensagem || "Não foi possível analisar a planilha.");
             }
             renderValidation(result.validacao, result.duracao_segundos);
-            if (result.validacao.pronta && mode === "definitivo") {
+            if (result.validacao.pronta) {
                 const token = document.createElement("input");
                 token.type = "hidden";
                 token.name = "validacao_token";
@@ -242,19 +219,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 buttonCopy.textContent = "Confirmar importação";
                 if (cancelButton) cancelButton.hidden = false;
                 window.FokusToast?.("Planilha validada e pronta para importar.", "success");
-            } else if (result.validacao.pronta) {
-                form.dataset.validated = "0";
-                buttonCopy.textContent = "Executar nova simulação";
-                if (cancelButton) cancelButton.hidden = false;
-                window.FokusToast?.(
-                    "Simulação concluída. Nenhuma alteração foi gravada.",
-                    "success"
-                );
             } else {
                 form.dataset.validated = "0";
-                buttonCopy.textContent = mode === "simulacao"
-                    ? "Simular novamente"
-                    : "Analisar novamente";
+                buttonCopy.textContent = "Importar Planilha";
                 if (cancelButton) cancelButton.hidden = false;
                 window.FokusToast?.(
                     `Foram encontrados ${result.validacao.total_erros} erro(s) na planilha.`,
@@ -263,9 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         } catch (error) {
             form.dataset.validated = "0";
-            buttonCopy.textContent = mode === "simulacao"
-                ? "Simular novamente"
-                : "Analisar novamente";
+            buttonCopy.textContent = "Importar Planilha";
             window.FokusToast?.(error.message, "error");
         } finally {
             submitButton.disabled = false;
