@@ -1,3 +1,51 @@
+(() => {
+    const storageKey = "fokus-theme";
+    const isValidTheme = theme => theme === "claro" || theme === "escuro";
+    const themeToggle = document.getElementById("themeToggle");
+    const updateToggle = theme => {
+        if (!themeToggle) return;
+        const isDark = theme === "escuro";
+        const label = isDark ? "Ativar tema claro" : "Ativar tema escuro";
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.setAttribute("title", label);
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+    };
+    const getTheme = () => {
+        try {
+            const theme = localStorage.getItem(storageKey);
+            return isValidTheme(theme) ? theme : null;
+        } catch (error) {
+            console.warn("Não foi possível acessar a preferência de tema salva.", error);
+            return null;
+        }
+    };
+    const setTheme = (theme, { persist = true } = {}) => {
+        if (!isValidTheme(theme)) return false;
+        document.documentElement.dataset.theme = theme;
+        updateToggle(theme);
+        if (persist) {
+            try {
+                localStorage.setItem(storageKey, theme);
+            } catch (error) {
+                console.error("Não foi possível salvar a preferência de tema.", error);
+            }
+        }
+        window.dispatchEvent(new CustomEvent("fokus-theme-change", { detail: { theme } }));
+        return true;
+    };
+
+    window.FokusTheme = { get: getTheme, set: setTheme };
+    setTheme(getTheme() || "claro", { persist: false });
+    themeToggle?.addEventListener("click", () => {
+        const nextTheme = document.documentElement.dataset.theme === "escuro" ? "claro" : "escuro";
+        setTheme(nextTheme);
+    });
+    window.addEventListener("storage", event => {
+        if (event.key !== storageKey) return;
+        setTheme(isValidTheme(event.newValue) ? event.newValue : "claro", { persist: false });
+    });
+})();
+
 document.addEventListener("DOMContentLoaded", () => {
     // O servidor pode estar em outro fuso horário. A sincronização exibida na
     // interface deve acompanhar o relógio local do computador que abriu o sistema.
@@ -56,10 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (label && text) text.textContent = label;
     });
 
-    const savedTheme = localStorage.getItem("fokus-theme");
     const savedFont = localStorage.getItem("fokus-font-size");
     const savedColor = localStorage.getItem("fokus-color");
-    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
     if (savedFont) document.documentElement.dataset.fontSize = savedFont;
     if (savedColor) document.documentElement.dataset.color = savedColor;
 

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+    {% include "_theme_bootstrap.html" %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Configurações | Fokus Férias</title>
@@ -84,7 +85,8 @@
 
                 <section class="setting-card">
                     <header><span class="card-number">06</span><span class="card-icon"><i data-lucide="paintbrush"></i></span><div><h2>Aparência</h2><p>Preferências visuais</p></div></header>
-                    <div class="theme-choice"><label><input type="radio" name="tema" value="claro" {% if configuracoes.tema == "claro" %}checked{% endif %}><span><i data-lucide="sun"></i> Claro</span></label><label><input type="radio" name="tema" value="escuro" {% if configuracoes.tema == "escuro" %}checked{% endif %}><span><i data-lucide="moon"></i> Escuro</span></label></div>
+                    <input type="hidden" name="tema" value="{{ configuracoes.tema }}">
+                    <div class="theme-choice"><label><input type="radio" name="tema_local" value="claro"><span><i data-lucide="sun"></i> Claro</span></label><label><input type="radio" name="tema_local" value="escuro"><span><i data-lucide="moon"></i> Escuro</span></label></div>
                     <label><span>Cor principal</span><select name="cor_principal"><option value="azul-fokus" {% if configuracoes.cor_principal == "azul-fokus" %}selected{% endif %}>Azul Fokus</option><option value="azul-marinho" {% if configuracoes.cor_principal == "azul-marinho" %}selected{% endif %}>Azul marinho</option><option value="verde" {% if configuracoes.cor_principal == "verde" %}selected{% endif %}>Verde</option></select></label>
                     <label><span>Tamanho</span><select name="tamanho_fonte"><option value="compacto" {% if configuracoes.tamanho_fonte == "compacto" %}selected{% endif %}>Compacto</option><option value="normal" {% if configuracoes.tamanho_fonte == "normal" %}selected{% endif %}>Normal</option><option value="grande" {% if configuracoes.tamanho_fonte == "grande" %}selected{% endif %}>Grande</option></select></label>
                 </section>

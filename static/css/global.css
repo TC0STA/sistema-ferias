@@ -13,6 +13,9 @@
     --line: #e1e8f0;
     --surface: #fff;
     --background: #F8F9FA;
+    --surface-raised: #f1f5f9;
+    --input-surface: #fff;
+    --chart-grid: rgba(125, 142, 163, .12);
     --shadow: 0 10px 30px rgba(10, 61, 145, .08);
     --shadow-hover: 0 18px 42px rgba(10, 61, 145, .14);
     --radius-card: 16px;
@@ -89,31 +92,21 @@ html[data-font-size="grande"] { font-size: 18px; }
 html[data-color="azul-marinho"] { --blue: #0c477d; --blue-soft: #eaf3fa; }
 html[data-color="verde"] { --blue: #16845c; --blue-soft: #eaf8f2; }
 html[data-theme="escuro"] {
+    color-scheme: dark;
     --text: #e7eef7;
-    --muted: #91a0b2;
-    --line: #26384b;
+    --muted: #a7b5c5;
+    --line: #2b4056;
     --surface: #132437;
     --background: #0c1a29;
+    --surface-raised: #192d42;
+    --input-surface: #102033;
+    --blue-soft: #1b3853;
+    --chart-grid: rgba(167, 181, 197, .2);
     --shadow: 0 12px 34px rgba(0, 0, 0, .24);
+    --shadow-hover: 0 18px 42px rgba(0, 0, 0, .34);
 }
 html[data-theme="escuro"] body,
 html[data-theme="escuro"] .main-content { background: var(--background); color: var(--text); }
-html[data-theme="escuro"] .topbar,
-html[data-theme="escuro"] .setting-card,
-html[data-theme="escuro"] .audit-card,
-html[data-theme="escuro"] .about-card,
-html[data-theme="escuro"] .intelligence-card,
-html[data-theme="escuro"] .dashboard-selector,
-html[data-theme="escuro"] .home-metrics article,
-html[data-theme="escuro"] .full-alert,
-html[data-theme="escuro"] .operation-kpis article,
-html[data-theme="escuro"] .executive-kpis article,
-html[data-theme="escuro"] .rh-summary article,
-html[data-theme="escuro"] .ti-kpis a { background: var(--surface); }
-html[data-theme="escuro"] .topbar-meta,
-html[data-theme="escuro"] .notification-button,
-html[data-theme="escuro"] .icon-button,
-html[data-theme="escuro"] .global-search-button { color: var(--text); background: #172a3e; }
 html { scroll-behavior: smooth; }
 body.app-page {
     margin: 0;
@@ -967,11 +960,74 @@ body.app-page { font-size: var(--font-body); }
     box-shadow: 10px 0 32px rgba(7, 45, 107, .13);
 }
 
+.app-page .sidebar-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 70px;
+    border-bottom: 1px solid rgba(255, 255, 255, .13);
+}
 .app-page .sidebar-brand {
     gap: 12px;
     min-height: 70px;
-    padding: 5px 8px 19px;
+    min-width: 0;
+    flex: 1;
+    padding: 5px 2px 5px 8px;
+    border: 0;
 }
+.sidebar-brand-copy { min-width: 0; }
+.sidebar-brand-copy strong,
+.sidebar-brand-copy small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-page .theme-toggle {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    padding: 0;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .08);
+    cursor: pointer;
+}
+.app-page .theme-toggle:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, .42);
+    background: rgba(255, 255, 255, .18);
+    transform: translateY(-1px);
+}
+.app-page .theme-toggle:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, .5);
+    outline-offset: 3px;
+}
+.theme-toggle .theme-icon { width: 18px; height: 18px; }
+.theme-icon-sun { display: none; }
+html[data-theme="escuro"] .theme-icon-moon { display: none; }
+html[data-theme="escuro"] .theme-icon-sun { display: block; }
+.theme-toggle::after {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 9px);
+    z-index: 100;
+    width: max-content;
+    max-width: 180px;
+    padding: 7px 9px;
+    color: #172033;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
+    content: attr(aria-label);
+    font-size: 11px;
+    font-weight: 650;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(4px);
+    transition: opacity .16s ease, transform .16s ease;
+}
+.theme-toggle:hover::after,
+.theme-toggle:focus-visible::after { opacity: 1; transform: translateY(-50%) translateX(0); }
 
 .app-page .brand-logo-wrap {
     width: 46px;
@@ -1179,3 +1235,741 @@ body.app-page { font-size: var(--font-body); }
         animation-iteration-count: 1 !important;
     }
 }
+
+html[data-theme="escuro"] body.app-page {
+    background:
+        radial-gradient(circle at 92% 0%, var(--campaign-glow), transparent 30%),
+        var(--background);
+    color: var(--text);
+}
+html[data-theme="escuro"] .app-page :is(
+    .topbar,
+    .panel,
+    .table-card,
+    .profile-dropdown,
+    .notification-popover,
+    .global-search-popover,
+    .system-release details > div,
+    .system-toast,
+    .system-modal-card,
+    .import-loading-card,
+    .state-card,
+    .audit-card,
+    .settings-card,
+    .settings-grid > label,
+    .setting-card,
+    .about-card,
+    .collaborator-metrics article,
+    .collaborators-card,
+    .detail-card,
+    .edit-profile-card,
+    .personal-grid > div,
+    .account-exit,
+    .term-hero,
+    .term-summary article,
+    .term-panel,
+    .term-modal > section,
+    .quick-actions-card,
+    .mini-timeline,
+    .intelligence-card,
+    .dashboard-selector,
+    .home-metrics article,
+    .full-alert,
+    .operation-kpis article,
+    .executive-kpis article,
+    .rh-summary article,
+    .ti-kpis a,
+    .search-hero,
+    .search-group,
+    .upload-card,
+    .import-validation,
+    .validation-status-grid article,
+    .validation-statistics article,
+    .report-filters,
+    .report-metric,
+    .report-panel,
+    .exports-panel,
+    .users-summary article,
+    .users-board,
+    .user-modal-card,
+    .dashboard-card,
+    .metric-card,
+    .history-table-card,
+    .config-history-card,
+    .health-card,
+    .home-timeline-card,
+    .people-card,
+    .command-search-dialog,
+    .day-events-modal,
+    .term-confirm
+) {
+    border-color: var(--line);
+    background-color: var(--surface);
+    box-shadow: var(--shadow);
+}
+html[data-theme="escuro"] .app-page .topbar {
+    background: linear-gradient(90deg, var(--campaign-wash), transparent 44%), var(--surface);
+}
+html[data-theme="escuro"] .app-page :is(
+    .topbar-meta,
+    .notification-button,
+    .icon-button,
+    .global-search-button,
+    .global-search-popover form,
+    .system-release summary,
+    .term-toolbar select,
+    .term-toolbar input,
+    .term-actions button,
+    .users-secondary,
+    .user-actions button
+) {
+    color: var(--text);
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),
+    select,
+    textarea
+) {
+    color: var(--text);
+    border-color: var(--line);
+    background-color: var(--input-surface);
+    color-scheme: dark;
+}
+html[data-theme="escuro"] .app-page :is(input, textarea)::placeholder { color: var(--muted); opacity: .8; }
+html[data-theme="escuro"] .app-page select option { color: var(--text); background: var(--surface); }
+html[data-theme="escuro"] .app-page :is(.profile-dropdown, .notification-popover, .global-search-popover) :is(a, button) {
+    color: var(--text);
+}
+html[data-theme="escuro"] .app-page :is(.profile-dropdown, .notification-popover, .global-search-popover) :is(a, button):hover {
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(
+    .panel,
+    .table-card,
+    .profile-dropdown,
+    .notification-popover,
+    .global-search-popover,
+    .audit-card,
+    .settings-card,
+    .setting-card,
+    .about-card,
+    .collaborators-card,
+    .detail-card,
+    .edit-profile-card,
+    .account-exit,
+    .term-panel,
+    .quick-actions-card,
+    .mini-timeline,
+    .intelligence-card,
+    .dashboard-selector,
+    .search-group,
+    .upload-card,
+    .import-validation,
+    .report-filters,
+    .report-panel,
+    .exports-panel,
+    .users-board,
+    .dashboard-card,
+    .metric-card,
+    .history-table-card,
+    .config-history-card,
+    .health-card,
+    .home-timeline-card,
+    .people-card,
+    .command-search-dialog,
+    .day-events-modal,
+    .term-confirm
+) :is(p, small, label, th, td, .muted, .empty-state, .term-empty, .term-done) {
+    color: var(--muted);
+}
+html[data-theme="escuro"] .app-page :is(h1, h2, h3, h4, .topbar-title strong, .card-heading strong, .table-title strong) {
+    color: var(--text);
+}
+html[data-theme="escuro"] .app-page .term-hero p { color: var(--muted); }
+html[data-theme="escuro"] .app-page :is(table, .term-table, .users-table) {
+    color: var(--text);
+    border-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(thead, .term-table th, .users-table th) {
+    color: var(--muted);
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(th, td, .term-table th, .term-table td, .users-table th, .users-table td) {
+    color: var(--muted);
+    border-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(td strong, .term-table td strong, .users-table td strong) { color: var(--text); }
+html[data-theme="escuro"] .app-page :is(form label, .term-toolbar label, .term-modal label) { color: var(--muted); }
+html[data-theme="escuro"] .app-page tbody tr:not(.empty-row):hover { background-color: var(--surface-raised); }
+html[data-theme="escuro"] .app-page :is(
+    .toolbar,
+    .users-toolbar,
+    .term-toolbar,
+    .table-card-heading,
+    .operational-details > header,
+    .user-modal-card > header,
+    .term-modal header,
+    .term-modal footer
+) {
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(.profile-dropdown form, .notification-heading, .notification-item, .notification-footer) {
+    border-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(.notification-item:hover, .notification-item.is-read, .notification-footer) {
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page .import-progress,
+html[data-theme="escuro"] .app-page .loader-bar { background-color: var(--surface-raised); }
+html[data-theme="escuro"] .app-page .chart-legend > div {
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page .term-hero {
+    background: linear-gradient(135deg, var(--surface), var(--background));
+}
+html[data-theme="escuro"] .app-page .attention-banner {
+    color: #f0c98e;
+    border-color: #594323;
+    background: linear-gradient(100deg, #392b18, #302619);
+}
+html[data-theme="escuro"] .app-page .attention-banner strong { color: #f3cb8c; }
+html[data-theme="escuro"] .app-page .upload-drop {
+    color: var(--text);
+    border-color: #49617c;
+    background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+}
+html[data-theme="escuro"] .app-page .upload-drop span,
+html[data-theme="escuro"] .app-page .upload-drop em { color: var(--muted); }
+html[data-theme="escuro"] .app-page .search-loading-state span {
+    background: linear-gradient(90deg, #172a3e 25%, #22384e 50%, #172a3e 75%);
+    background-size: 200% 100%;
+}
+html[data-theme="escuro"] .app-page .department-bars b { background: var(--surface-raised); }
+html[data-theme="escuro"] .app-page :is(.admin-feedback.success, .term-feedback.success) {
+    color: #86e0b5;
+    border-color: #285d46;
+    background: #173a2d;
+}
+html[data-theme="escuro"] .app-page :is(.admin-feedback.error, .term-feedback.error) {
+    color: #ffb7bd;
+    border-color: #67363d;
+    background: #3a242b;
+}
+html[data-theme="escuro"] .app-page .term-status.is-pendente {
+    color: #f2c879;
+    background: #44351d;
+}
+html[data-theme="escuro"] .app-page .term-status.is-desativado {
+    color: #86e0b5;
+    background: #173a2d;
+}
+html[data-theme="escuro"] .app-page .term-status.is-cancelado {
+    color: #eab3ba;
+    background: #3a2a30;
+}
+html[data-theme="escuro"] .app-page :is(.calendar-day, .calendar-panel, .month-agenda, .month-list, .event-drawer, .day-events-modal) {
+    color: var(--text);
+    border-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(.empty-row td, .users-empty, .term-empty, .search-page-empty) { color: var(--muted); }
+html[data-theme="escuro"] .app-page :is(.term-confirm p, .term-modal label, .term-modal header h2) { color: var(--text); }
+html[data-theme="escuro"] .app-page :is(.system-modal-actions .modal-cancel, .term-modal footer button:not(.term-primary)) {
+    color: var(--text);
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .page-detail,
+html[data-theme="escuro"] .page-result,
+html[data-theme="escuro"] .page-index {
+    color: var(--text);
+    background: var(--background);
+}
+html[data-theme="escuro"] :is(.page-detail .card, .page-result .box, .page-index .box) {
+    color: var(--text);
+    border-color: var(--line);
+    background-color: var(--surface);
+}
+html[data-theme="escuro"] :is(.page-detail h2, .page-result h2, .page-index h2) { color: var(--text); }
+html[data-theme="escuro"] .page-detail td { color: var(--muted); border-color: var(--line); }
+html[data-theme="escuro"] .page-result li { color: #ffc5cb; border-color: #61343b; background-color: #321f28; }
+
+/* Ajustes compartilhados para componentes que definem cores claras nos CSS de página. */
+html[data-theme="escuro"] .page-dashboard {
+    --dash-blue-soft: #1b3853;
+    --dash-green-soft: #173a2d;
+    --dash-orange-soft: #44351d;
+    --dash-red-soft: #3a242b;
+    --dash-cyan-soft: #153945;
+    --dash-purple-soft: #30264f;
+}
+html[data-theme="escuro"] .page-calendar {
+    --calendar-blue-soft: #1b3853;
+    --calendar-green-soft: #173a2d;
+    --calendar-orange-soft: #44351d;
+    --calendar-return-soft: #1b3650;
+}
+html[data-theme="escuro"] .app-page .history-metric.metric-today {
+    --metric-color: #86e0b5;
+    --metric-soft: #173a2d;
+}
+html[data-theme="escuro"] .app-page .history-metric.metric-total {
+    --metric-color: #8cc7ff;
+    --metric-soft: #1b3853;
+}
+html[data-theme="escuro"] .app-page .history-metric.metric-month {
+    --metric-color: #c6b6ff;
+    --metric-soft: #30264f;
+}
+html[data-theme="escuro"] .app-page .history-metric.metric-last {
+    --metric-color: #f2c879;
+    --metric-soft: #44351d;
+}
+html[data-theme="escuro"] .app-page :is(
+    .history-metric,
+    .history-table-card,
+    .collaborator-metrics article,
+    .collaborators-card,
+    .detail-card,
+    .edit-profile-card,
+    .calendar-metric,
+    .calendar-filters,
+    .calendar-panel,
+    .month-agenda,
+    .month-list,
+    .report-filters,
+    .report-metric,
+    .report-panel,
+    .exports-panel,
+    .users-summary article,
+    .users-board,
+    .user-modal-card,
+    .account-exit,
+    .account-details > div,
+    .personal-grid > div,
+    .settings-grid > label,
+    .switch-row,
+    .theme-choice span,
+    .export-columns > div,
+    .settings-savebar,
+    .version-list article,
+    .tech-stack span,
+    .operation-strip > div,
+    .quick-actions > a,
+    .dashboard-selector a,
+    .search-group-list a,
+    .search-page-group
+) {
+    border-color: var(--line);
+    background-color: var(--surface);
+}
+html[data-theme="escuro"] .app-page table th {
+    color: var(--muted);
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(
+    .history-search,
+    .collaborator-search,
+    .admin-search,
+    .users-search,
+    .input-shell,
+    .password-input,
+    .filter-search > div,
+    .select-control,
+    .search-hero form,
+    .term-toolbar,
+    .user-form footer
+) {
+    color: var(--muted);
+    border-color: var(--line);
+    background-color: var(--input-surface);
+}
+html[data-theme="escuro"] .app-page :is(
+    .history-search input,
+    .collaborator-search input,
+    .admin-search input,
+    .users-search input,
+    .input-shell input,
+    .password-input input,
+    .filter-search input,
+    .select-control select,
+    .search-hero input
+) {
+    background-color: transparent;
+}
+html[data-theme="escuro"] .app-page :is(
+    .history-search,
+    .collaborator-search,
+    .admin-search,
+    .users-search,
+    .input-shell,
+    .password-input,
+    .filter-search > div,
+    .select-control
+):focus-within {
+    border-color: #4b8ac4;
+    box-shadow: 0 0 0 3px rgba(47, 128, 237, .16);
+}
+html[data-theme="escuro"] .app-page :is(
+    .person-avatar,
+    .collaborator-search kbd,
+    .row-actions a,
+    .field-filter select,
+    .clear-filters,
+    .weekday,
+    .outside-month,
+    .day-events-modal,
+    .event-drawer,
+    .event-drawer > header,
+    .responsive-table th,
+    .table-scroll th,
+    .users-table th,
+    .audit-table th,
+    .term-table th,
+    .month-list th,
+    .table-card-heading,
+    .table-title small,
+    .switch-row,
+    .theme-choice span,
+    .settings-footer-actions a,
+    .settings-footer-actions .restore-defaults,
+    .secondary-card-action,
+    .backup-inline-actions label,
+    .history-cleaner button,
+    .export-actions a,
+    .export-actions a > svg:first-child,
+    .user-actions button,
+    .user-form footer,
+    .reset-user-copy,
+    .search-quick-actions a > svg,
+    .command-search-input-wrap > kbd,
+    .command-search-footer,
+    .search-result-icon,
+    .search-empty-state > span,
+    .search-loading-state span,
+    .global-search-button kbd,
+    .dashboard-search kbd,
+    .command-search-footer kbd,
+    .search-result-link > kbd,
+    .search-quick-actions a > kbd,
+    .input-suffix b,
+    .month-list-heading > span,
+    .agenda-item:hover,
+    .calendar-day:hover,
+    .calendar-day.today,
+    .outside-month,
+    .calendar-event,
+    .day-event-item:hover,
+    .search-group-list a:hover
+) {
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(
+    .button-light,
+    .profile-actions .primary-action,
+    .hero-button,
+    .history-cleaner button,
+    .restore-form button,
+    .search-page-form button,
+    .row-actions a,
+    .user-actions button,
+    .term-actions button
+) {
+    color: var(--text);
+    border-color: var(--line);
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(
+    .collaborator-identity strong,
+    .event-type,
+    .metric-content small,
+    .metric-content em,
+    .calendar-metric small,
+    .calendar-metric em,
+    .day-number > span,
+    .calendar-event,
+    .day-event-copy small,
+    .agenda-item,
+    .month-list td,
+    .users-table td,
+    .users-table th,
+    .user-actions button,
+    .collaborator-search kbd,
+    .search-quick-actions > span,
+    .command-result-group > header span,
+    .command-result-group > header small,
+    .search-empty-state,
+    .search-empty-state strong,
+    .search-page-empty,
+    .export-actions a,
+    .settings-footer-actions a,
+    .settings-footer-actions .restore-defaults,
+    .reset-user-copy,
+    .users-summary article > span.muted,
+    .account-details dt,
+    .account-details dd,
+    .personal-grid span,
+    .personal-grid strong
+) {
+    color: var(--text);
+}
+html[data-theme="escuro"] .app-page :is(
+    .global-search-button kbd,
+    .dashboard-search kbd,
+    .command-search-footer kbd,
+    .command-search-input-wrap > kbd,
+    .search-result-link > kbd,
+    .search-quick-actions a > kbd,
+    .input-suffix b
+) {
+    color: var(--muted);
+}
+html[data-theme="escuro"] .app-page :is(
+    .setting-card > label > span:first-child,
+    .compact-fields label > span,
+    .check-row,
+    .theme-choice span,
+    .term-table code,
+    .users-table code
+) {
+    color: var(--muted);
+}
+html[data-theme="escuro"] .app-page :is(
+    .history-metric small,
+    .collaborator-metrics small,
+    .collaborator-identity small,
+    .calendar-filters label > span,
+    .calendar-legend,
+    .calendar-empty-filter,
+    .agenda-empty,
+    .table-empty,
+    .no-results,
+    .filter-empty,
+    .admin-empty,
+    .empty-state,
+    .users-empty,
+    .search-empty,
+    .search-welcome,
+    .version-list p,
+    .tech-stack span,
+    .event-type svg,
+    .date-cell svg,
+    .filter-search > div,
+    .select-control,
+    .history-search svg,
+    .collaborator-search svg,
+    .admin-search svg,
+    .users-search svg
+) {
+    color: var(--muted);
+}
+html[data-theme="escuro"] .app-page :is(
+    .status-active,
+    .status-executed,
+    .result-success,
+    .status-badge.is-active,
+    .status-badge.is-confirmado,
+    .status-pill.status-active,
+    .badge-success,
+    .users-summary article > span.success,
+    .admin-feedback.success,
+    .page-account .admin-feedback.success,
+    .term-status.is-desativado
+) {
+    color: #86e0b5;
+    border-color: #285d46;
+    background-color: #173a2d;
+}
+html[data-theme="escuro"] .app-page :is(
+    .status-scheduled,
+    .result-warning,
+    .status-badge.is-scheduled,
+    .status-pill.status-scheduled,
+    .badge-scheduled,
+    .term-status.is-pendente
+) {
+    color: #f2c879;
+    border-color: #665027;
+    background-color: #44351d;
+}
+html[data-theme="escuro"] .app-page :is(
+    .status-neutral,
+    .profile-consulta,
+    .users-summary article > span.muted,
+    .table-title small
+) {
+    color: #bdc9d6;
+    border-color: var(--line);
+    background-color: #24384d;
+}
+html[data-theme="escuro"] .app-page :is(
+    .status-neutral,
+    .status-badge.is-inactive
+) {
+    border-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(
+    .status-inactive,
+    .result-error,
+    .admin-feedback.error,
+    .page-account .admin-feedback.error,
+    .status-badge.is-inactive,
+    .user-actions button.danger:hover,
+    .page-result li,
+    .term-status.is-cancelado
+) {
+    color: #ffb7bd;
+    border-color: #67363d;
+    background-color: #3a242b;
+}
+html[data-theme="escuro"] .app-page .account-exit button {
+    color: #ffb7bd;
+    border-color: #67363d;
+    background-color: #3a242b;
+}
+html[data-theme="escuro"] .app-page :is(
+    .profile-admin,
+    .badge-development
+) {
+    color: #c6b6ff;
+    border-color: #4a3c75;
+    background-color: #30264f;
+}
+html[data-theme="escuro"] .app-page :is(
+    .profile-rh,
+    .status-completed,
+    .status-return,
+    .status-pill.status-completed,
+    .status-pill.status-return
+) {
+    color: #a9d5ff;
+    border-color: #294d6d;
+    background-color: #1b3650;
+}
+html[data-theme="escuro"] .app-page .profile-gestor {
+    color: #f2c879;
+    border-color: #665027;
+    background-color: #44351d;
+}
+html[data-theme="escuro"] .app-page :is(
+    .alert-row,
+    .full-alert,
+    .operation-strip > div,
+    .home-health-list > div,
+    .health-list article,
+    .search-page-form button
+) {
+    border-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(.alert-danger, .health-error) {
+    --alert: #ff858e;
+    --health: #ff858e;
+}
+html[data-theme="escuro"] .app-page :is(.alert-warning, .health-warning) {
+    --alert: #f2c879;
+    --health: #f2c879;
+}
+html[data-theme="escuro"] .app-page :is(.alert-success) { --alert: #86e0b5; }
+html[data-theme="escuro"] .app-page :is(.alert-info) { --alert: #83c6ff; }
+html[data-theme="escuro"] .app-page :is(.alert-row, .home-health-list > div, .health-list article) {
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page :is(
+    .search-page-form button,
+    .history-button.button-light,
+    .hero-button,
+    .profile-actions .primary-action,
+    .restore-form button
+) {
+    color: var(--text);
+}
+html[data-theme="escuro"] .app-page .about-product,
+html[data-theme="escuro"] .app-page .last-import-card,
+html[data-theme="escuro"] .app-page .backup-card,
+html[data-theme="escuro"] .app-page .backup-actions-card,
+html[data-theme="escuro"] .app-page .history-side-panel,
+html[data-theme="escuro"] .app-page .profile-summary,
+html[data-theme="escuro"] .app-page .executive-summary {
+    color: #f3f7fc;
+}
+html[data-theme="escuro"] .app-page :is(.status-executed, .collaborator-status.status-active) {
+    color: #86e0b5;
+    background-color: #173a2d;
+}
+html[data-theme="escuro"] .app-page .collaborator-status.status-scheduled {
+    color: #f2c879;
+    border-color: #665027;
+    background-color: #44351d;
+}
+html[data-theme="escuro"] .app-page :is(.collaborator-status.status-completed, .collaborator-status.status-neutral) {
+    color: #bdc9d6;
+    background-color: #24384d;
+}
+html[data-theme="escuro"] .app-page .report-metric-icon svg { color: #fff; }
+html[data-theme="escuro"] .app-page .collaborator-metrics .metric-icon.metric-blue {
+    color: #8cc7ff;
+    background-color: #1b3853;
+}
+html[data-theme="escuro"] .app-page .collaborator-metrics .metric-icon.metric-green {
+    color: #86e0b5;
+    background-color: #173a2d;
+}
+html[data-theme="escuro"] .app-page .collaborator-metrics .metric-icon.metric-yellow {
+    color: #f2c879;
+    background-color: #44351d;
+}
+html[data-theme="escuro"] .app-page .collaborator-metrics .metric-icon.metric-purple {
+    color: #c6b6ff;
+    background-color: #30264f;
+}
+html[data-theme="escuro"] .app-page .report-metric.metric-blue { color: #83c6ff; }
+html[data-theme="escuro"] .app-page .report-metric.metric-green { color: #86e0b5; }
+html[data-theme="escuro"] .app-page .report-metric.metric-red { color: #ff9aa3; }
+html[data-theme="escuro"] .app-page .report-metric.metric-yellow { color: #f2c879; }
+html[data-theme="escuro"] .app-page .report-metric.metric-blue .report-metric-icon { background-color: #1769e0; }
+html[data-theme="escuro"] .app-page .report-metric.metric-green .report-metric-icon { background-color: #16875c; }
+html[data-theme="escuro"] .app-page .report-metric.metric-red .report-metric-icon { background-color: #b93845; }
+html[data-theme="escuro"] .app-page .report-metric.metric-yellow .report-metric-icon { background-color: #926006; }
+html[data-theme="escuro"] .app-page .calendar-legend .legend-active {
+    color: #86e0b5;
+    background-color: #173a2d;
+}
+html[data-theme="escuro"] .app-page .calendar-legend .legend-scheduled {
+    color: #f2c879;
+    background-color: #44351d;
+}
+html[data-theme="escuro"] .app-page .calendar-legend .legend-return {
+    color: #a9d5ff;
+    background-color: #1b3650;
+}
+html[data-theme="escuro"] .app-page .attention-banner > span {
+    color: #f2c879;
+    border-color: #665027;
+    background: #44351d;
+}
+html[data-theme="escuro"] .app-page :is(.metric-trend, .export-actions a > svg:first-child) {
+    background-color: color-mix(in srgb, currentColor 14%, var(--surface-raised));
+}
+html[data-theme="escuro"] .app-page :is(.operation-kpis article, .executive-kpis article, .rh-summary article, .ti-kpis a, .home-metrics article, .users-summary article) {
+    border-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(.account-details, .personal-grid, .settings-grid) {
+    background-color: var(--line);
+}
+html[data-theme="escuro"] .app-page :is(.settings-savebar, .settings-savebar strong, .settings-savebar small) {
+    color: var(--text);
+}
+html[data-theme="escuro"] .app-page .settings-savebar > div { color: #a9d5ff; }
+html[data-theme="escuro"] .app-page :is(.users-table tbody tr:hover, .responsive-table tbody tr:hover, .table-scroll tbody tr:hover, .search-page-group .search-result-link:hover) {
+    background-color: var(--surface-raised);
+}
+html[data-theme="escuro"] .app-page .css-donut {
+    background: conic-gradient(var(--blue) calc(var(--value) * 1%), var(--surface-raised) 0);
+}
+html[data-theme="escuro"] .app-page .css-donut::before { background: var(--surface); }

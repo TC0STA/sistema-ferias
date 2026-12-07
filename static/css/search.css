@@ -181,13 +181,6 @@
 .search-page-group .search-result-link { margin: 5px 7px; }
 .search-page-empty { min-height: 80px; display: grid; place-items: center; color: #9aa5b3; font-size: 9px; }
 
-html[data-theme="escuro"] .command-search-dialog,
-html[data-theme="escuro"] .command-search-input-wrap > kbd,
-html[data-theme="escuro"] .command-search-footer,
-html[data-theme="escuro"] .search-result-icon,
-html[data-theme="escuro"] .search-quick-actions a > svg { background: var(--surface); }
-html[data-theme="escuro"] .command-search-footer { border-color: var(--line); }
-
 @media (max-width: 720px) {
     .command-search { align-items: start; padding: 12px; }
     .command-search-dialog { max-height: calc(100vh - 24px); border-radius: 15px; }

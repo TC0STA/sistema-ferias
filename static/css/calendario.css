@@ -239,21 +239,6 @@
 .calendar-loader small { color: var(--muted); font-size: 9px; }
 @keyframes calendar-spin { to { transform: rotate(360deg); } }
 
-html[data-theme="escuro"] .calendar-metric,
-html[data-theme="escuro"] .calendar-filters,
-html[data-theme="escuro"] .calendar-panel,
-html[data-theme="escuro"] .month-agenda,
-html[data-theme="escuro"] .month-list,
-html[data-theme="escuro"] .day-events-modal,
-html[data-theme="escuro"] .event-drawer,
-html[data-theme="escuro"] .event-drawer > header { background: var(--surface); }
-html[data-theme="escuro"] .filter-search > div,
-html[data-theme="escuro"] .select-control,
-html[data-theme="escuro"] .clear-filters,
-html[data-theme="escuro"] .weekday,
-html[data-theme="escuro"] .outside-month { background: #172a3e; }
-html[data-theme="escuro"] .calendar-day { background: var(--surface); }
-
 @media (max-width: 1300px) {
     .calendar-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .clear-filters { width: 100%; display: flex; gap: 7px; }

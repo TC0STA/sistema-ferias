@@ -194,7 +194,7 @@
 
 .responsive-table { max-height: 330px; overflow: auto; }
 .responsive-table th { padding: 11px 16px; font-size: 9px !important; background: #fafbfc; }
-.responsive-table td { padding: 13px 16px; border-top: 1px solid #f0f3f6; color: #66758a; font-size: 11px !important; }
+.responsive-table td { padding: 13px 16px; border-top: 1px solid var(--line); color: #66758a; font-size: 11px !important; }
 .responsive-table tbody tr:first-child td { border-top: 0; }
 .responsive-table td:first-child { display: flex; align-items: center; gap: 9px; color: var(--text); }
 .responsive-table td strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -297,17 +297,8 @@
 @keyframes dashboard-spin { to { transform: rotate(360deg); } }
 @keyframes dashboard-loading { from { transform: translateX(-110%); } to { transform: translateX(250%); } }
 
-html[data-theme="escuro"] .dashboard-search,
-html[data-theme="escuro"] .metric-card,
-html[data-theme="escuro"] .dashboard-card,
-html[data-theme="escuro"] .operational-details { background: var(--surface); }
-html[data-theme="escuro"] .responsive-table th { background: #172a3e; }
-html[data-theme="escuro"] .responsive-table td,
-html[data-theme="escuro"] .card-heading,
-html[data-theme="escuro"] .activity-item,
-html[data-theme="escuro"] .operational-details > header { border-color: var(--line); }
-html[data-theme="escuro"] .table-card-heading { background: color-mix(in srgb, var(--surface) 94%, var(--dash-blue-soft)); }
-html[data-theme="escuro"] .table-title small { color: #cbd5e1; background: #23374d; }
+html[data-theme="escuro"] .page-dashboard .card-heading,
+html[data-theme="escuro"] .page-dashboard .activity-item { border-color: var(--line); }
 
 @media (max-width: 1260px) {
     .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

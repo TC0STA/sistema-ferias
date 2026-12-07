@@ -2,7 +2,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof lucide !== "undefined") lucide.createIcons();
 
     const font = { family: "Manrope", size: 10, weight: "600" };
-    const gridColor = "rgba(104, 119, 139, .11)";
+    const getChartTheme = () => {
+        const styles = getComputedStyle(document.documentElement);
+        return {
+            text: styles.getPropertyValue("--muted").trim() || "#68778b",
+            grid: styles.getPropertyValue("--chart-grid").trim() || "rgba(104, 119, 139, .11)",
+            surface: styles.getPropertyValue("--surface").trim() || "#fff"
+        };
+    };
+    const charts = [];
+    const createChart = (canvas, config) => {
+        const chart = new Chart(canvas, config);
+        charts.push(chart);
+        return chart;
+    };
+    const applyChartTheme = () => {
+        const theme = getChartTheme();
+        charts.forEach(chart => {
+            const xScale = chart.options.scales?.x;
+            const yScale = chart.options.scales?.y;
+            if (xScale?.ticks) xScale.ticks.color = theme.text;
+            if (yScale?.ticks) yScale.ticks.color = theme.text;
+            if (xScale?.grid?.color) xScale.grid.color = theme.grid;
+            if (yScale?.grid) yScale.grid.color = theme.grid;
+            chart.data.datasets.forEach(dataset => {
+                if (chart.config.type === "doughnut") dataset.borderColor = theme.surface;
+            });
+            chart.update("none");
+        });
+    };
     const readData = (id, key) => {
         const element = document.getElementById(id);
         if (!element) return [];
@@ -14,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
         afterDatasetsDraw(chart) {
             const { ctx } = chart;
             ctx.save();
-            ctx.fillStyle = "#425267";
+            ctx.fillStyle = getChartTheme().text;
             ctx.font = "700 10px Manrope";
             ctx.textAlign = "center";
             chart.data.datasets.forEach((dataset, datasetIndex) => {
@@ -31,7 +59,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const verticalBar = (id, color) => {
         const canvas = document.getElementById(id);
         if (!canvas || typeof Chart === "undefined") return;
-        new Chart(canvas, {
+        const theme = getChartTheme();
+        createChart(canvas, {
             type: "bar",
             plugins: [valueLabels],
             data: {
@@ -50,8 +79,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 layout: { padding: { top: 15 } },
                 plugins: { legend: { display: false }, tooltip: { displayColors: false } },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: "#68778b", font } },
-                    y: { beginAtZero: true, ticks: { color: "#8a97a6", precision: 0, font }, grid: { color: gridColor } }
+                    x: { grid: { display: false }, ticks: { color: theme.text, font } },
+                    y: { beginAtZero: true, ticks: { color: theme.text, precision: 0, font }, grid: { color: theme.grid } }
                 }
             }
         });
@@ -61,7 +90,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const departmentCanvas = document.getElementById("departmentChart");
     if (departmentCanvas && typeof Chart !== "undefined") {
-        new Chart(departmentCanvas, {
+        const theme = getChartTheme();
+        createChart(departmentCanvas, {
             type: "bar",
             data: {
                 labels: readData("departmentChart", "labels"),
@@ -79,8 +109,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false }, tooltip: { displayColors: false } },
                 scales: {
-                    x: { beginAtZero: true, ticks: { color: "#8a97a6", precision: 0, font }, grid: { color: gridColor } },
-                    y: { grid: { display: false }, ticks: { color: "#526175", font } }
+                    x: { beginAtZero: true, ticks: { color: theme.text, precision: 0, font }, grid: { color: theme.grid } },
+                    y: { grid: { display: false }, ticks: { color: theme.text, font } }
                 }
             }
         });
@@ -88,14 +118,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const statusCanvas = document.getElementById("statusChart");
     if (statusCanvas && typeof Chart !== "undefined") {
-        new Chart(statusCanvas, {
+        const theme = getChartTheme();
+        createChart(statusCanvas, {
             type: "doughnut",
             data: {
                 labels: ["Em férias", "Programadas", "Concluídas"],
                 datasets: [{
                     data: readData("statusChart", "values"),
                     backgroundColor: ["#1ca66f", "#e9a008", "#a7b2bf"],
-                    borderColor: "#fff",
+                    borderColor: theme.surface,
                     borderWidth: 5,
                     hoverOffset: 4
                 }]
@@ -108,6 +139,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+    window.addEventListener("fokus-theme-change", applyChartTheme);
 
     const form = document.getElementById("reportFilters");
     form?.querySelectorAll("select").forEach(select => {

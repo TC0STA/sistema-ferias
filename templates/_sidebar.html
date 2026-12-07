@@ -1,8 +1,14 @@
 <aside class="sidebar" id="sidebar">
-    <a class="sidebar-brand" href="{{ url_for('dashboard.dashboard') }}">
-        <span class="brand-logo-wrap"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Fokus"></span>
-        <span><strong>Fokus Férias</strong><small>Gestão corporativa</small></span>
-    </a>
+    <div class="sidebar-brand-row">
+        <a class="sidebar-brand" href="{{ url_for('dashboard.dashboard') }}">
+            <span class="brand-logo-wrap"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Fokus"></span>
+            <span class="sidebar-brand-copy"><strong>Fokus Férias</strong><small>Gestão corporativa</small></span>
+        </a>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ativar tema escuro" aria-pressed="false" title="Ativar tema escuro">
+            <i class="theme-icon theme-icon-moon" data-lucide="moon" aria-hidden="true"></i>
+            <i class="theme-icon theme-icon-sun" data-lucide="sun" aria-hidden="true"></i>
+        </button>
+    </div>
     {% if monthly_theme %}<span class="monthly-campaign sidebar-campaign">{{ monthly_theme.name }}</span>{% endif %}
 
     <div class="nav-label">Menu principal</div>

@@ -19,7 +19,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const valores = JSON.parse(chartCanvas.dataset.valores || "[]");
         const hasData = labels.length > 0 && valores.some((value) => Number(value) > 0);
 
-        new Chart(chartCanvas, {
+        const chartTextColor = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#7b8899";
+        const chartGridColor = getComputedStyle(document.documentElement).getPropertyValue("--chart-grid").trim() || "rgba(125, 142, 163, .12)";
+        const chart = new Chart(chartCanvas, {
             type: "bar",
             data: {
                 labels: hasData ? labels : ["Sem dados"],
@@ -54,16 +56,25 @@ document.addEventListener("DOMContentLoaded", () => {
                     x: {
                         border: { display: false },
                         grid: { display: false },
-                        ticks: { color: "#7b8899", font: { family: "Inter", size: 10, weight: "500" }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }
+                        ticks: { color: chartTextColor, font: { family: "Inter", size: 10, weight: "500" }, maxRotation: 0, autoSkip: true, maxTicksLimit: 7 }
                     },
                     y: {
                         beginAtZero: true,
                         border: { display: false },
-                        grid: { color: "rgba(125, 142, 163, .12)" },
-                        ticks: { color: "#8995a5", precision: 0, font: { family: "Inter", size: 9 }, padding: 8 }
+                        grid: { color: chartGridColor },
+                        ticks: { color: chartTextColor, precision: 0, font: { family: "Inter", size: 9 }, padding: 8 }
                     }
                 }
             }
+        });
+        window.addEventListener("fokus-theme-change", () => {
+            const themeStyles = getComputedStyle(document.documentElement);
+            const textColor = themeStyles.getPropertyValue("--muted").trim() || "#7b8899";
+            const gridColor = themeStyles.getPropertyValue("--chart-grid").trim() || "rgba(125, 142, 163, .12)";
+            chart.options.scales.x.ticks.color = textColor;
+            chart.options.scales.y.ticks.color = textColor;
+            chart.options.scales.y.grid.color = gridColor;
+            chart.update("none");
         });
     }
 

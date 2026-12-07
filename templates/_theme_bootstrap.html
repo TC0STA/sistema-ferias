@@ -1,0 +1,10 @@
+<script>
+    try {
+        const savedTheme = localStorage.getItem("fokus-theme");
+        if (savedTheme === "claro" || savedTheme === "escuro") {
+            document.documentElement.dataset.theme = savedTheme;
+        }
+    } catch (error) {
+        console.warn("Não foi possível carregar a preferência de tema salva.", error);
+    }
+</script>
