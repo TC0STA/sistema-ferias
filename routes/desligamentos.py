@@ -78,16 +78,18 @@ def listar():
     if status and status not in TERMINATION_STATUSES:
         status = ""
     service = get_termination_service()
+    requester_id = None if actor.perfil == "admin" else actor.id
     records = service.list_all(
         search=request.args.get("q", ""),
         status=status,
         filial=request.args.get("filial", ""),
+        solicitado_por_id=requester_id,
     )
     return render_template(
         "desligamentos.html",
         desligamentos=records,
-        resumo=service.summary(),
-        filiais=service.branches(),
+        resumo=service.summary(solicitado_por_id=requester_id),
+        filiais=service.branches(solicitado_por_id=requester_id),
         is_admin=actor.perfil == "admin",
         filtros={
             "q": request.args.get("q", ""),
@@ -107,6 +109,7 @@ def criar():
         record = get_termination_service().create(
             **_form_values(include_identity=False),
             informado_por=actor.nome,
+            solicitado_por_id=actor.id,
         )
     except ValueError as error:
         flash(str(error), "error")

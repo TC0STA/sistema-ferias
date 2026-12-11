@@ -161,6 +161,7 @@ class PostgreSQLUserPersistenceContractTests(unittest.TestCase):
             data_desligamento=date.today(),
             observacao="Contrato PostgreSQL",
             informado_por="Administradora",
+            solicitado_por_id=1,
         )
 
         second = _PostgreSQLTerminationService(self.database_path)

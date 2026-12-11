@@ -33,6 +33,9 @@ class TerminationFlowTests(unittest.TestCase):
         self.rh = self.users.create(
             nome="Analista RH", usuario="rh.desligamentos",
             email="rh.desligamentos@fokus.local", senha="senha-segura", perfil="rh")
+        self.rh_b = self.users.create(
+            nome="Analista RH B", usuario="rh.b.desligamentos",
+            email="rh.b.desligamentos@fokus.local", senha="senha-segura", perfil="rh")
         self.manager = self.users.create(
             nome="Gestor", usuario="gestor.desligamentos",
             email="gestor.desligamentos@fokus.local", senha="senha-segura", perfil="gestor")
@@ -90,6 +93,7 @@ class TerminationFlowTests(unittest.TestCase):
         self.assertEqual(record.data_desligamento, date.today())
         self.assertEqual(record.observacao, "Solicitação do RH")
         self.assertEqual(record.informado_por, self.rh.nome)
+        self.assertEqual(record.solicitado_por_id, self.rh.id)
         self.assertEqual(self.users.count(), initial_users)
         page = rh_client.get("/desligamentos").get_data(as_text=True)
         self.assertIn("Colaborador Fantasma", page)
@@ -104,7 +108,8 @@ class TerminationFlowTests(unittest.TestCase):
             nome="Registro Informativo", usuario_ad=existing.usuario,
             email=existing.email, perfil="Vendedor", filial="Filial 11",
             departamento="Vendas", data_desligamento=date.today(),
-            observacao="Solicitação do RH", informado_por=self.rh.nome)
+            observacao="Solicitação do RH", informado_por=self.rh.nome,
+            solicitado_por_id=self.rh.id)
         response, audit = self._confirm_as_admin(record)
         self.assertEqual(response.status_code, 302)
         audit.assert_called_once()
@@ -135,16 +140,81 @@ class TerminationFlowTests(unittest.TestCase):
         self._login(manager, self.manager.usuario)
         self.assertEqual(manager.get("/desligamentos").status_code, 403)
 
-    def test_authorized_users_see_shared_termination_register(self):
-        rh_client, _ = self._create_as_rh()
-        self.terminations.create(
-            nome="Outra Pessoa", usuario_ad="outra.pessoa", email="outra@fokus.local",
-            perfil="Vendedor", filial="Filial Norte", departamento="Comercial",
-            data_desligamento=date.today(), observacao="Administrativa",
-            informado_por="Administrador")
+    def test_admin_sees_all_and_each_rh_sees_only_own_requests(self):
+        rh_a_client, record_a = self._create_as_rh(nome="Registro do RH A")
+        record_b = self.terminations.create(
+            nome="Registro do RH B", usuario_ad="", email="", perfil="Vendedor",
+            filial="Filial Norte", departamento="Comercial",
+            data_desligamento=date.today(), observacao="Solicitação B",
+            informado_por=self.rh_b.nome, solicitado_por_id=self.rh_b.id)
+
+        page_a = rh_a_client.get("/desligamentos").get_data(as_text=True)
+        self.assertIn(record_a.nome, page_a)
+        self.assertNotIn(record_b.nome, page_a)
+
+        rh_b_client = self.app.test_client()
+        self._login(rh_b_client, self.rh_b.usuario)
+        page_b = rh_b_client.get("/desligamentos").get_data(as_text=True)
+        self.assertIn(record_b.nome, page_b)
+        self.assertNotIn(record_a.nome, page_b)
+
+        admin = self.app.test_client()
+        self._login(admin, "admin", "admin123")
+        admin_page = admin.get("/desligamentos").get_data(as_text=True)
+        self.assertIn(record_a.nome, admin_page)
+        self.assertIn(record_b.nome, admin_page)
+
+    def test_filters_cannot_bypass_ownership_and_work_within_scope(self):
+        rh_a_client, pending = self._create_as_rh(nome="A Pendente Localizável")
+        confirmed = self.terminations.create(
+            nome="A Confirmado", usuario_ad="a.confirmado", email="a@fokus.local",
+            perfil="Analista", filial="Filial Sul", departamento="Financeiro",
+            data_desligamento=date.today(), observacao="Histórico A",
+            informado_por=self.rh.nome, solicitado_por_id=self.rh.id)
+        self.terminations.confirm(confirmed.id, "Administrador")
+        foreign = self.terminations.create(
+            nome="Segredo do RH B", usuario_ad="segredo.b", email="b@fokus.local",
+            perfil="Analista", filial="Filial Sul", departamento="Financeiro",
+            data_desligamento=date.today(), observacao="Não expor",
+            informado_por=self.rh_b.nome, solicitado_por_id=self.rh_b.id)
+
+        filtered = rh_a_client.get("/desligamentos", query_string={
+            "q": "A Confirmado", "status": "CONFIRMADO", "filial": "Filial Sul",
+        }).get_data(as_text=True)
+        self.assertIn(confirmed.nome, filtered)
+        self.assertNotIn(pending.nome, filtered)
+        self.assertNotIn(foreign.nome, filtered)
+
+        attempted_bypass = rh_a_client.get("/desligamentos", query_string={
+            "q": foreign.nome, "status": "PENDENTE", "filial": "Filial Sul",
+        }).get_data(as_text=True)
+        results_table = attempted_bypass.split("<tbody>", 1)[1].split("</tbody>", 1)[0]
+        self.assertNotIn(foreign.nome, results_table)
+
+    def test_pending_confirmed_and_cancelled_history_remains_in_owner_scope(self):
+        rh_client, pending = self._create_as_rh(nome="Histórico Pendente")
+        confirmed = self.terminations.create(
+            nome="Histórico Confirmado", usuario_ad="", email="", perfil="",
+            filial="", departamento="", data_desligamento=date.today(),
+            observacao="", informado_por=self.rh.nome,
+            solicitado_por_id=self.rh.id)
+        cancelled = self.terminations.create(
+            nome="Histórico Cancelado", usuario_ad="", email="", perfil="",
+            filial="", departamento="", data_desligamento=date.today(),
+            observacao="", informado_por=self.rh.nome,
+            solicitado_por_id=self.rh.id)
+        self.terminations.confirm(confirmed.id, "Administrador")
+        self.terminations.cancel(cancelled.id)
+
         page = rh_client.get("/desligamentos").get_data(as_text=True)
-        self.assertIn("Colaborador Fantasma", page)
-        self.assertIn("Outra Pessoa", page)
+        for record in (pending, confirmed, cancelled):
+            self.assertIn(record.nome, page)
+        scoped_statuses = {
+            item.status for item in self.terminations.list_all(
+                solicitado_por_id=self.rh.id
+            )
+        }
+        self.assertEqual(scoped_statuses, {"PENDENTE", "CONFIRMADO", "CANCELADO"})
 
     def test_dashboard_counts_only_pending_records(self):
         rh_client, record = self._create_as_rh()
@@ -214,7 +284,43 @@ class TerminationFlowTests(unittest.TestCase):
 
 
 class TerminationMigrationTests(unittest.TestCase):
-    def test_legacy_schema_is_migrated_without_user_references_or_data_loss(self):
+    def test_existing_records_without_requester_id_are_preserved_unassigned(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "current-without-requester.db"
+            connection = sqlite3.connect(database)
+            connection.execute("""
+                CREATE TABLE desligamentos (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL,
+                    usuario_ad TEXT NOT NULL, email TEXT NOT NULL,
+                    perfil TEXT NOT NULL, filial TEXT NOT NULL,
+                    departamento TEXT NOT NULL, data_desligamento TEXT NOT NULL,
+                    observacao TEXT NOT NULL, informado_por TEXT NOT NULL,
+                    data_solicitacao TEXT NOT NULL, status TEXT NOT NULL,
+                    data_confirmacao TEXT, confirmado_por TEXT,
+                    created_at TEXT NOT NULL, updated_at TEXT NOT NULL)
+            """)
+            values = (
+                "Histórico sem vínculo", "legado", "legado@fokus.local", "Analista",
+                "Matriz", "TI", "2026-08-20", "Preservar", "Nome informativo",
+                "2026-08-10T10:00:00", "CANCELADO", None, None,
+                "2026-08-10T10:00:00", "2026-08-20T18:00:00",
+            )
+            connection.execute(
+                "INSERT INTO desligamentos (nome,usuario_ad,email,perfil,filial,"
+                "departamento,data_desligamento,observacao,informado_por,"
+                "data_solicitacao,status,data_confirmacao,confirmado_por,created_at,"
+                "updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", values)
+            connection.commit()
+            connection.close()
+
+            service = TerminationService(database)
+            all_records = service.list_all()
+            self.assertEqual(len(all_records), 1)
+            self.assertEqual(all_records[0].status, "CANCELADO")
+            self.assertIsNone(all_records[0].solicitado_por_id)
+            self.assertEqual(service.list_all(solicitado_por_id=123), [])
+
+    def test_legacy_schema_preserves_requester_id_and_history(self):
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "legacy.db"
             connection = sqlite3.connect(database)
@@ -249,6 +355,7 @@ class TerminationMigrationTests(unittest.TestCase):
             self.assertEqual(migrated.usuario_ad, "legado.ad")
             self.assertEqual(migrated.status, "CONFIRMADO")
             self.assertEqual(migrated.informado_por, "RH Legado")
+            self.assertEqual(migrated.solicitado_por_id, 7)
             self.assertEqual(migrated.confirmado_por, "TI Legado")
 
             connection = sqlite3.connect(database)
@@ -256,7 +363,7 @@ class TerminationMigrationTests(unittest.TestCase):
             foreign_keys = list(connection.execute("PRAGMA foreign_key_list(desligamentos)"))
             connection.close()
             self.assertNotIn("user_id", columns)
-            self.assertNotIn("solicitado_por_id", columns)
+            self.assertIn("solicitado_por_id", columns)
             self.assertEqual(foreign_keys, [])
 
 

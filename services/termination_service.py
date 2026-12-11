@@ -54,10 +54,14 @@ class TerminationService:
             columns = self._table_columns(connection, "desligamentos")
             if not columns:
                 self._create_table(connection, "desligamentos")
-            elif "usuario_ad" not in columns or {
-                "user_id", "solicitado_por_id", "usuario"
-            } & columns:
+            elif "usuario_ad" not in columns or {"user_id", "usuario"} & columns:
                 self._migrate_legacy_schema(connection, columns)
+            elif "solicitado_por_id" not in columns:
+                requester_type = "BIGINT" if self.backend == "postgresql" else "INTEGER"
+                connection.execute(
+                    "ALTER TABLE desligamentos ADD COLUMN "
+                    f"solicitado_por_id {requester_type}"
+                )
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS desligamentos_status_idx "
                 "ON desligamentos (status)"
@@ -65,6 +69,10 @@ class TerminationService:
             connection.execute(
                 "CREATE INDEX IF NOT EXISTS desligamentos_data_idx "
                 "ON desligamentos (data_desligamento)"
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS desligamentos_solicitante_idx "
+                "ON desligamentos (solicitado_por_id)"
             )
             connection.commit()
         self._schema_ready = True
@@ -87,6 +95,7 @@ class TerminationService:
         )
         date_type = "DATE" if self.backend == "postgresql" else "TEXT"
         datetime_type = "TIMESTAMP" if self.backend == "postgresql" else "TEXT"
+        requester_type = "BIGINT" if self.backend == "postgresql" else "INTEGER"
         connection.execute(f"""
             CREATE TABLE {table} (
                 id {id_type},
@@ -99,6 +108,7 @@ class TerminationService:
                 data_desligamento {date_type} NOT NULL,
                 observacao TEXT NOT NULL DEFAULT '',
                 informado_por TEXT NOT NULL,
+                solicitado_por_id {requester_type},
                 data_solicitacao {datetime_type} NOT NULL,
                 status TEXT NOT NULL DEFAULT 'PENDENTE' CHECK (
                     status IN ('PENDENTE', 'CONFIRMADO', 'CANCELADO')
@@ -111,7 +121,7 @@ class TerminationService:
         """)
 
     def _migrate_legacy_schema(self, connection, columns: set[str]) -> None:
-        """Migra registros antigos removendo todo vínculo com a tabela usuarios."""
+        """Migra registros antigos preservando o ID de solicitante disponível."""
         temporary = "desligamentos_independentes_migracao"
         connection.execute(f"DROP TABLE IF EXISTS {temporary}")
         self._create_table(connection, temporary)
@@ -130,9 +140,10 @@ class TerminationService:
                 f"""
                 INSERT INTO {temporary} (
                     id, nome, usuario_ad, email, perfil, filial, departamento,
-                    data_desligamento, observacao, informado_por, data_solicitacao,
+                    data_desligamento, observacao, informado_por, solicitado_por_id,
+                    data_solicitacao,
                     status, data_confirmacao, confirmado_por, created_at, updated_at
-                ) VALUES ({', '.join([p] * 16)})
+                ) VALUES ({', '.join([p] * 17)})
                 """,
                 (
                     item["id"], item["nome"],
@@ -141,6 +152,7 @@ class TerminationService:
                     item.get("filial") or "", item.get("departamento") or "",
                     item["data_desligamento"], item.get("observacao") or "",
                     item.get("informado_por") or item.get("solicitado_por") or "Sistema",
+                    item.get("solicitado_por_id"),
                     data_solicitacao, status,
                     item.get("data_confirmacao") or item.get("desativado_em"),
                     item.get("confirmado_por") or item.get("desativado_por"),
@@ -161,10 +173,12 @@ class TerminationService:
     def create(
         self, *, nome: str, usuario_ad: str, email: str,
         perfil: str, filial: str, departamento: str, data_desligamento: date,
-        observacao: str, informado_por: str,
+        observacao: str, informado_por: str, solicitado_por_id: int,
     ) -> TerminationRequest:
         if not nome.strip():
             raise ValueError("Nome do colaborador é obrigatório.")
+        if solicitado_por_id <= 0:
+            raise ValueError("O solicitante do desligamento é obrigatório.")
         self.ensure_schema()
         now = datetime.now().replace(microsecond=0)
         value_date: Any = data_desligamento
@@ -179,15 +193,17 @@ class TerminationService:
                     f"""
                     INSERT INTO desligamentos (
                         nome, usuario_ad, email, perfil, filial, departamento,
-                        data_desligamento, observacao, informado_por, data_solicitacao,
+                        data_desligamento, observacao, informado_por,
+                        solicitado_por_id, data_solicitacao,
                         status, created_at, updated_at
-                    ) VALUES ({', '.join([p] * 13)})
+                    ) VALUES ({', '.join([p] * 14)})
                     {"RETURNING id" if self.backend == "postgresql" else ""}
                     """,
                     (
                         nome.strip(), usuario_ad.strip(), email.strip(),
                         perfil.strip(), filial.strip(), departamento.strip(), value_date,
-                        observacao.strip(), informado_por.strip(), value_now,
+                        observacao.strip(), informado_por.strip(), solicitado_por_id,
+                        value_now,
                         "PENDENTE", value_now, value_now,
                     ),
                 )
@@ -224,11 +240,15 @@ class TerminationService:
 
     def list_all(
         self, *, search: str = "", status: str = "", filial: str = "",
+        solicitado_por_id: int | None = None,
     ) -> list[TerminationRequest]:
         self.ensure_schema()
         conditions: list[str] = []
         values: list[Any] = []
         p = self._placeholder
+        if solicitado_por_id is not None:
+            conditions.append(f"solicitado_por_id = {p}")
+            values.append(solicitado_por_id)
         if search.strip():
             conditions.append(
                 f"LOWER(nome || ' ' || usuario_ad || ' ' || email) LIKE LOWER({p})"
@@ -250,16 +270,23 @@ class TerminationService:
             ).fetchall()
         return [TerminationRequest.from_row(row) for row in rows]
 
-    def branches(self) -> list[str]:
+    def branches(self, *, solicitado_por_id: int | None = None) -> list[str]:
         self.ensure_schema()
+        where = ""
+        values: tuple[Any, ...] = ()
+        if solicitado_por_id is not None:
+            where = f" WHERE solicitado_por_id = {self._placeholder}"
+            values = (solicitado_por_id,)
         with closing(self._connect()) as connection:
             rows = connection.execute(
-                "SELECT DISTINCT filial FROM desligamentos ORDER BY filial"
+                "SELECT DISTINCT filial FROM desligamentos" + where
+                + " ORDER BY filial",
+                values,
             ).fetchall()
         return [str(row["filial"]).strip() for row in rows if str(row["filial"]).strip()]
 
-    def summary(self) -> dict[str, int]:
-        records = self.list_all()
+    def summary(self, *, solicitado_por_id: int | None = None) -> dict[str, int]:
+        records = self.list_all(solicitado_por_id=solicitado_por_id)
         today = date.today()
         return {
             "pendentes": sum(item.status == "PENDENTE" for item in records),

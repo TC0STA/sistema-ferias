@@ -20,6 +20,7 @@ class TerminationRequest:
     observacao: str
     status: str
     informado_por: str
+    solicitado_por_id: int | None
     data_solicitacao: datetime
     confirmado_por: str | None
     data_confirmacao: datetime | None
@@ -57,6 +58,10 @@ class TerminationRequest:
             observacao=str(row["observacao"] or ""),
             status=str(row["status"]),
             informado_por=str(row["informado_por"]),
+            solicitado_por_id=(
+                int(row["solicitado_por_id"])
+                if row["solicitado_por_id"] is not None else None
+            ),
             data_solicitacao=data_solicitacao,
             confirmado_por=(
                 str(row["confirmado_por"])
