@@ -102,11 +102,11 @@ def _termination_pending_count() -> int:
     return get_termination_service().count_pending()
 
 
-def _dashboard_user_name() -> str:
-    """Retorna um nome seguro para a saudacao do usuario autenticado."""
+def _dashboard_username() -> str:
+    """Retorna o login formatado para a saudacao do usuario autenticado."""
     user = current_user()
-    name = user.nome.strip() if user and user.nome else ""
-    return name or "Usuário"
+    username = user.usuario.strip() if user and user.usuario else ""
+    return f"{username[:1].upper()}{username[1:]}" if username else "Usuário"
 
 
 @bp.app_context_processor
@@ -316,7 +316,7 @@ def dashboard():
             data_atual=data_atual,
             data_hoje=data_hoje,
             resumo_inteligente=resumo_inteligente,
-            nome_usuario=_dashboard_user_name(),
+            nome_usuario=_dashboard_username(),
             timeline_sistema=timeline_sistema,
             planilha_nome="Nenhuma planilha importada",
             ultima_importacao="Sem importação",
@@ -421,7 +421,7 @@ def dashboard():
         data_atual=data_atual,
         data_hoje=data_hoje,
         resumo_inteligente=resumo_inteligente,
-        nome_usuario=_dashboard_user_name(),
+        nome_usuario=_dashboard_username(),
         timeline_sistema=timeline_sistema,
         planilha_nome=planilha_nome,
         ultima_importacao=ultima_importacao,
